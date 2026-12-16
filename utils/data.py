@@ -97,17 +97,32 @@ def late_rate(d: pd.DataFrame):
 
 
 def scatter_map(df, **kw):
-    # Gunakan open-street-map untuk kompatibilitas render lebih luas (termasuk Plotly 6/7)
-    if hasattr(px, "scatter_map"):
-        fig = px.scatter_map(df, map_style="open-street-map", **kw)
-        fig.update_layout(map=dict(center=BRAZIL_CENTER, zoom=3.1))
-    elif hasattr(px, "scatter_mapbox"):
-        fig = px.scatter_mapbox(df, mapbox_style="open-street-map", **kw)
-        fig.update_layout(mapbox=dict(center=BRAZIL_CENTER, zoom=3.1))
-    else:
-        fig = px.scatter_geo(df, scope="south america", **kw)
-        fig.update_layout(geo=dict(center=BRAZIL_CENTER, projection_scale=2.2))
-    fig.update_layout(height=560, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)")
+    """Peta tanpa WebGL2 / tile server: scattergeo (canvas/SVG).
+
+    Mapbox/MapLibre Plotly butuh WebGL2. Banyak browser/HP/VM tidak punya,
+    sehingga peta kosong. Geo plot tidak butuh WebGL2 dan tidak butuh internet tile.
+    """
+    fig = px.scatter_geo(df, scope="south america", **kw)
+    fig.update_geos(
+        visible=True,
+        showcoastlines=True,
+        coastlinecolor="#CBD5E1",
+        showland=True,
+        landcolor="#F8FAFC",
+        showocean=True,
+        oceancolor="#EFF6FF",
+        showlakes=False,
+        showcountries=True,
+        countrycolor="#E2E8F0",
+        projection_type="mercator",
+    )
+    fig.update_layout(
+        height=560,
+        margin=dict(l=0, r=0, t=10, b=0),
+        paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#334155", size=12),
+        hoverlabel=dict(bgcolor="white", font_color="#172033", font_size=13),
+    )
     return fig
 # --------------------------------------------------------------------------- #
 # Tab 1 - Peta
