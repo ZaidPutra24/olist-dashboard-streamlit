@@ -1,375 +1,411 @@
-"""
-app.py — Dashboard interaktif Olist (Gradio + Plotly)
+﻿import streamlit as st
 
-Jalankan:
-    python app.py
-"""
-from pathlib import Path
+from data import (
+    ALL_CATS, MODE_ORDERS, MODE_SELLERS,
+    load_data, get_filter_options,
+    compute_tab1, compute_tab2, compute_tab3, compute_tab4,
+)
 
-import numpy as np
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
-import gradio as gr
+st.set_page_config(
+    page_title="Olist Commerce Intelligence",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-# --------------------------------------------------------------------------- #
+# ---------------------------------------------------------------------------
+# Styles
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.stApp {
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    color: #0f172a;
+}
+.block-container {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    max-width: 1400px;
+}
+header[data-testid="stHeader"] {
+    background: rgba(248,250,252,0.75);
+    backdrop-filter: blur(8px);
+}
+#MainMenu, footer {visibility: hidden;}
+div[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    border-right: 1px solid rgba(255,255,255,0.06);
+}
+div[data-testid="stSidebar"] * {
+    color: #e2e8f0 !important;
+}
+div[data-testid="stSidebar"] .stMultiSelect label,
+div[data-testid="stSidebar"] .stSelectbox label,
+div[data-testid="stSidebar"] .stCheckbox label,
+div[data-testid="stSidebar"] .stRadio label {
+    color: #cbd5e1 !important;
+    font-weight: 500;
+}
+.brand {
+    padding: 0.25rem 0 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 1rem;
+}
+.brand-badge {
+    display: inline-block;
+    background: rgba(99,102,241,0.18);
+    color: #a5b4fc !important;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+}
+.brand h1 {
+    font-size: 1.45rem;
+    line-height: 1.2;
+    margin: 0;
+    font-weight: 800;
+    color: #f8fafc !important;
+}
+.brand p {
+    margin: 0.45rem 0 0 0;
+    color: #94a3b8 !important;
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+.section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8 !important;
+    margin: 1rem 0 0.4rem 0;
+}
+.hero {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 1.4rem 1.5rem;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1rem;
+}
+.hero-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.hero h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+.hero p {
+    margin: 0.4rem 0 0 0;
+    color: #64748b;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 760px;
+}
+.pill {
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0.25rem 0 1rem 0;
+}
+.kpi-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 1.1rem 1.15rem;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.03);
+    min-height: 108px;
+}
+.kpi-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    line-height: 1.4;
+}
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+.kpi-note {
+    margin-top: 0.45rem;
+    font-size: 0.74rem;
+    color: #94a3b8;
+}
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 1rem 1rem 0.2rem 1rem;
+    box-shadow: 0 4px 24px rgba(15,23,42,0.04);
+    margin-bottom: 1rem;
+}
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0.1rem 0 0.2rem 0;
+}
+.card-sub {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin: 0 0 0.5rem 0;
+}
+div[data-testid="stPlotlyChart"] {
+    background: transparent;
+}
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    background: transparent;
+}
+.stTabs [data-baseweb="tab"] {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    color: #475569;
+    font-weight: 600;
+}
+.stTabs [aria-selected="true"] {
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #4338ca !important;
+}
+.info-banner {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    color: #475569;
+    font-size: 0.86rem;
+}
+@media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .hero h2 { font-size: 1.4rem; }
+    .block-container { padding-left: 1rem; padding-right: 1rem; }
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+# ---------------------------------------------------------------------------
 # Data
-# --------------------------------------------------------------------------- #
-CLEAN_DIR = Path("clean_data")
-for f in ("orders_master.parquet", "seller_map.parquet"):
-    if not (CLEAN_DIR / f).exists():
-        raise SystemExit(f"'{CLEAN_DIR / f}' belum ada. Jalankan dulu: python prepare_data.py")
-
-DF = pd.read_parquet(CLEAN_DIR / "orders_master.parquet")
-SELLERS = pd.read_parquet(CLEAN_DIR / "seller_map.parquet")
-
-ALL_CATS = "Semua Kategori"
-STATES = sorted(DF["customer_state"].dropna().unique())
-CATEGORIES = [ALL_CATS] + sorted(DF["main_category"].dropna().unique())
-DAY_ORDER = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-MODE_ORDERS = "Pesanan & Hari Kirim per Kota"
-MODE_SELLERS = "Konsentrasi Penjual (Seller)"
-TEMPLATE = "plotly_white"
-BRAZIL_CENTER = {"lat": -14.2, "lon": -51.9}
+# ---------------------------------------------------------------------------
+@st.cache_data(show_spinner=False)
+def get_data():
+    return load_data()
 
 
-# --------------------------------------------------------------------------- #
-# Helper
-# --------------------------------------------------------------------------- #
-def apply_filters(states, category, delivered_only) -> pd.DataFrame:
-    df = DF
-    if states:
-        df = df[df["customer_state"].isin(states)]
-    if category and category != ALL_CATS:
-        df = df[df["main_category"] == category]
-    if delivered_only:
-        df = df[df["order_status"] == "delivered"]
-    return df
+try:
+    with st.spinner("Memuat data dashboard..."):
+        DF, SELLERS = get_data()
+except Exception as e:
+    st.error("Gagal memuat data. Pastikan folder `clean_data/` tersedia di repository.")
+    st.exception(e)
+    st.stop()
 
+STATES, CATEGORIES = get_filter_options(DF)
 
-def empty_fig(msg="Tidak ada data untuk filter yang dipilih", height=380) -> go.Figure:
-    fig = go.Figure()
-    fig.add_annotation(text=msg, x=0.5, y=0.5, xref="paper", yref="paper",
-                       showarrow=False, font=dict(size=16, color="gray"))
-    fig.update_layout(template=TEMPLATE, height=height,
-                      xaxis=dict(visible=False), yaxis=dict(visible=False))
-    return fig
-
-
-def fmt_money(v) -> str:
-    return "-" if pd.isna(v) else f"R$ {v:,.0f}"
-
-
-def fmt_num(v, nd=0, suffix="") -> str:
-    return "-" if pd.isna(v) else f"{v:,.{nd}f}{suffix}"
-
-
-def kpi_html(items) -> str:
-    cards = "".join(
-        f"""<div style="flex:1;min-width:170px;padding:16px 20px;border-radius:12px;
-                        background:linear-gradient(135deg,#eef2ff,#e0e7ff);
-                        box-shadow:0 1px 3px rgba(0,0,0,.08);">
-              <div style="font-size:13px;color:#4b5563;">{label}</div>
-              <div style="font-size:26px;font-weight:700;color:#1e3a8a;">{value}</div>
-            </div>"""
-        for label, value in items
-    )
-    return f'<div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 14px;">{cards}</div>'
-
-
-def delivered_with_date(df: pd.DataFrame) -> pd.DataFrame:
-    return df[df["delivery_days"].notna()]
-
-
-def late_rate(d: pd.DataFrame):
-    return (1 - d["is_late"].mean()) * 100 if len(d) else np.nan
-
-
-def scatter_map(df, **kw):
-    """Gunakan scatter_mapbox (sesuai ketentuan); fallback aman untuk Plotly >= 5.24."""
-    if hasattr(px, "scatter_mapbox"):
-        fig = px.scatter_mapbox(df, mapbox_style="carto-positron", **kw)
-        fig.update_layout(mapbox=dict(center=BRAZIL_CENTER, zoom=3.2))
-    else:  # Plotly 6+ jika scatter_mapbox sudah dihapus
-        fig = px.scatter_map(df, map_style="carto-positron", **kw)
-        fig.update_layout(map=dict(center=BRAZIL_CENTER, zoom=3.2))
-    fig.update_layout(height=560, margin=dict(l=0, r=0, t=0, b=0))
-    return fig
-
-
-# --------------------------------------------------------------------------- #
-# Tab 1 — Peta
-# --------------------------------------------------------------------------- #
-def build_map(df, states, mode) -> go.Figure:
-    if mode == MODE_SELLERS:
-        s = SELLERS.dropna(subset=["lat", "lng"])
-        if states:
-            s = s[s["seller_state"].isin(states)]
-        if s.empty:
-            return empty_fig("Tidak ada seller untuk filter yang dipilih", 560)
-        g = (s.groupby(["seller_state", "seller_city"], as_index=False)
-               .agg(sellers=("seller_id", "nunique"), lat=("lat", "mean"), lng=("lng", "mean")))
-        return scatter_map(
-            g, lat="lat", lon="lng", size="sellers", color="sellers", size_max=40,
-            color_continuous_scale="YlOrRd", hover_name="seller_city",
-            hover_data={"seller_state": True, "sellers": True, "lat": False, "lng": False},
-            labels={"sellers": "Jumlah Seller", "seller_state": "State"},
-        )
-
-    d = df.dropna(subset=["lat", "lng"])
-    d = delivered_with_date(d)
-    if d.empty:
-        return empty_fig("Tidak ada data pengiriman untuk filter yang dipilih", 560)
-    g = (d.groupby(["customer_state", "customer_city"], as_index=False)
-           .agg(orders=("order_id", "nunique"), avg_days=("delivery_days", "mean"),
-                lat=("lat", "mean"), lng=("lng", "mean")))
-    g["avg_days"] = g["avg_days"].round(1)
-    return scatter_map(
-        g, lat="lat", lon="lng", size="orders", color="avg_days", size_max=40,
-        color_continuous_scale="RdYlGn_r",
-        range_color=(0, float(g["avg_days"].quantile(0.95))),
-        hover_name="customer_city",
-        hover_data={"customer_state": True, "orders": True, "avg_days": True,
-                    "lat": False, "lng": False},
-        labels={"orders": "Jumlah Order", "avg_days": "Rata-rata Hari Kirim",
-                "customer_state": "State"},
+# ---------------------------------------------------------------------------
+# Sidebar
+# ---------------------------------------------------------------------------
+with st.sidebar:
+    st.markdown(
+        """
+        <div class="brand">
+            <div class="brand-badge">Commerce Intelligence</div>
+            <h1>Olist Analytics</h1>
+            <p>Dashboard performa e-commerce Brazil untuk memantau revenue, logistik, dan kepuasan pelanggan.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
+    st.markdown('<div class="section-label">Navigasi</div>', unsafe_allow_html=True)
+    page = st.radio(
+        "Navigasi",
+        ["Overview Peta", "Sales Performance", "Logistics", "Customer Satisfaction"],
+        label_visibility="collapsed",
+    )
 
-def build_state_bar(df) -> go.Figure:
-    d = delivered_with_date(df)
-    if d.empty:
-        return empty_fig(height=500)
-    g = (d.groupby("customer_state", as_index=False)
-           .agg(avg_days=("delivery_days", "mean"), late_pct=("is_late", "mean")))
-    g["late_pct"] *= 100
-    g = g.sort_values("avg_days", ascending=False)
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08,
-                        subplot_titles=("Rata-rata Hari Kirim", "% Keterlambatan"))
-    fig.add_bar(x=g["customer_state"], y=g["avg_days"].round(1), name="Hari Kirim",
-                marker_color="#4f46e5", row=1, col=1)
-    fig.add_bar(x=g["customer_state"], y=g["late_pct"].round(1), name="% Terlambat",
-                marker_color="#ef4444", row=2, col=1)
-    fig.update_layout(template=TEMPLATE, height=500, showlegend=False,
-                      title="Rata-rata Hari Kirim & % Keterlambatan per State")
-    fig.update_yaxes(title_text="Hari", row=1, col=1)
-    fig.update_yaxes(title_text="%", row=2, col=1)
-    return fig
+    st.markdown('<div class="section-label">Filter Global</div>', unsafe_allow_html=True)
+    selected_states = st.multiselect(
+        "State",
+        options=STATES,
+        default=[],
+        placeholder="Semua state",
+    )
+    selected_category = st.selectbox("Kategori Produk", options=CATEGORIES, index=0)
+    delivered_only = st.checkbox("Hanya pesanan delivered", value=True)
 
-
-def update_tab1(states, category, delivered_only, mode):
-    df = apply_filters(states, category, delivered_only)
-    if df.empty:
-        return kpi_html([("Total Revenue", "-"), ("Total Orders", "-"),
-                         ("On-Time Delivery", "-"), ("Rata-rata Hari Kirim", "-")]), \
-               empty_fig(height=560), empty_fig(height=500)
-    d = delivered_with_date(df)
-    kpis = kpi_html([
-        ("Total Revenue", fmt_money(df["revenue"].sum())),
-        ("Total Orders", fmt_num(df["order_id"].nunique())),
-        ("On-Time Delivery Rate", fmt_num(late_rate(d), 1, "%")),
-        ("Rata-rata Hari Kirim", fmt_num(d["delivery_days"].mean(), 1, " hari")),
-    ])
-    return kpis, build_map(df, states, mode), build_state_bar(df)
-
-
-# --------------------------------------------------------------------------- #
-# Tab 2 — Executive Sales
-# --------------------------------------------------------------------------- #
-def update_tab2(states, category, delivered_only):
-    df = apply_filters(states, category, delivered_only)
-    if df.empty:
-        return (kpi_html([("Total Revenue", "-"), ("Total Orders", "-"),
-                          ("Average Order Value", "-"), ("Unique Customers", "-")]),
-                empty_fig(), empty_fig(), empty_fig())
-    n_orders = df["order_id"].nunique()
-    kpis = kpi_html([
-        ("Total Revenue", fmt_money(df["revenue"].sum())),
-        ("Total Orders", fmt_num(n_orders)),
-        ("Average Order Value (AOV)", f"R$ {df['revenue'].sum() / n_orders:,.2f}"),
-        ("Unique Customers", fmt_num(df["customer_unique_id"].nunique())),
-    ])
-
-    # Combo chart
-    m = (df.groupby("purchase_month", as_index=False)
-           .agg(revenue=("revenue", "sum"), orders=("order_id", "nunique"))
-           .sort_values("purchase_month"))
-    combo = make_subplots(specs=[[{"secondary_y": True}]])
-    combo.add_bar(x=m["purchase_month"], y=m["revenue"], name="Revenue (R$)",
-                  marker_color="#818cf8", secondary_y=False)
-    combo.add_scatter(x=m["purchase_month"], y=m["orders"], name="Jumlah Pesanan",
-                      mode="lines+markers", line=dict(color="#ef4444", width=3), secondary_y=True)
-    combo.update_layout(template=TEMPLATE, height=420, title="Tren Revenue & Jumlah Pesanan per Bulan",
-                        legend=dict(orientation="h", y=1.12))
-    combo.update_yaxes(title_text="Revenue (R$)", secondary_y=False)
-    combo.update_yaxes(title_text="Jumlah Pesanan", secondary_y=True)
-
-    # Top 10 kategori
-    cat = (df.groupby("main_category", as_index=False)["revenue"].sum()
-             .nlargest(10, "revenue").sort_values("revenue"))
-    top = px.bar(cat, x="revenue", y="main_category", orientation="h", template=TEMPLATE,
-                 title="Top 10 Kategori Produk berdasarkan Revenue",
-                 labels={"revenue": "Revenue (R$)", "main_category": "Kategori"},
-                 color_discrete_sequence=["#4f46e5"])
-    top.update_layout(height=420)
-
-    # Donut
-    pay = df.groupby("payment_type", as_index=False)["order_id"].nunique()
-    donut = px.pie(pay, names="payment_type", values="order_id", hole=0.5, template=TEMPLATE,
-                   title="Proporsi Metode Pembayaran")
-    donut.update_layout(height=420)
-    return kpis, combo, top, donut
-
-
-# --------------------------------------------------------------------------- #
-# Tab 3 — Logistics
-# --------------------------------------------------------------------------- #
-def update_tab3(states, category, delivered_only):
-    df = apply_filters(states, category, delivered_only)
-    d = delivered_with_date(df)
-    if d.empty:
-        return (kpi_html([("On-Time Delivery Rate", "-"), ("Avg. Delivery Time", "-"),
-                          ("Avg. Freight Cost", "-"), ("Pesanan Terlambat", "-")]),
-                empty_fig(), empty_fig())
-    kpis = kpi_html([
-        ("On-Time Delivery Rate", fmt_num(late_rate(d), 1, "%")),
-        ("Avg. Delivery Time", fmt_num(d["delivery_days"].mean(), 1, " hari")),
-        ("Avg. Freight Cost", f"R$ {d['freight_value'].mean():,.2f}"),
-        ("Jumlah Pesanan Terlambat", fmt_num(d["is_late"].sum())),
-    ])
-
-    dd = d[d["delivery_days"] <= 60]  # potong ekor ekstrem agar histogram terbaca
-    hist = px.histogram(dd, x="delivery_days", nbins=60, template=TEMPLATE,
-                        title="Distribusi Durasi Pengiriman (≤ 60 hari)",
-                        labels={"delivery_days": "Durasi Pengiriman (hari)"},
-                        color_discrete_sequence=["#4f46e5"])
-    hist.add_vline(x=d["delivery_days"].mean(), line_dash="dash", line_color="#ef4444",
-                   annotation_text=f"Rata-rata {d['delivery_days'].mean():.1f}")
-    hist.update_layout(height=420, yaxis_title="Jumlah Pesanan")
-
-    sc = df.dropna(subset=["weight_g", "freight_value"])
-    sc = sc[(sc["weight_g"] > 0) & (sc["freight_value"] > 0)]
-    if sc.empty:
-        return kpis, hist, empty_fig()
-    if len(sc) > 5000:
-        sc = sc.sample(5000, random_state=42)
-    scatter = px.scatter(sc, x="weight_g", y="freight_value", opacity=0.45, template=TEMPLATE,
-                         hover_data=["main_category", "customer_state"],
-                         title="Berat Produk vs Ongkos Kirim (sampel maks. 5.000 order)",
-                         labels={"weight_g": "Berat (gram)", "freight_value": "Ongkos Kirim (R$)"},
-                         color_discrete_sequence=["#0ea5e9"])
-    scatter.update_layout(height=420)
-    return kpis, hist, scatter
-
-
-# --------------------------------------------------------------------------- #
-# Tab 4 — Customer Satisfaction
-# --------------------------------------------------------------------------- #
-def update_tab4(states, category, delivered_only):
-    df = apply_filters(states, category, delivered_only)
-    r = df.dropna(subset=["review_score"])
-    if r.empty:
-        return (kpi_html([("Average Review Score", "-"), ("5-Star Rate", "-"),
-                          ("1-Star Rate", "-"), ("Total Reviews", "-")]),
-                empty_fig(), empty_fig(), empty_fig())
-    # Order dengan banyak review memiliki skor rata-rata (pecahan) -> dibulatkan utk distribusi bintang
-    stars = r["review_score"].round().astype(int)
-    kpis = kpi_html([
-        ("Average Review Score", f"{r['review_score'].mean():.2f} / 5"),
-        ("5-Star Rate", fmt_num((stars == 5).mean() * 100, 1, "%")),
-        ("1-Star Rate", fmt_num((stars == 1).mean() * 100, 1, "%")),
-        ("Total Reviews", fmt_num(len(r))),
-    ])
-
-    # Grouped bar: tepat waktu vs terlambat, per state (8 state dengan review terbanyak) + keseluruhan
-    rd = delivered_with_date(r).copy()
-    rd["Status"] = np.where(rd["is_late"], "Terlambat", "Tepat Waktu")
-    if rd.empty:
-        grouped = empty_fig("Belum ada pesanan terkirim untuk dibandingkan")
+    if page == "Overview Peta":
+        st.markdown('<div class="section-label">Mode Peta</div>', unsafe_allow_html=True)
+        map_mode = st.radio("Mode peta", [MODE_ORDERS, MODE_SELLERS], label_visibility="collapsed")
     else:
-        top_states = rd["customer_state"].value_counts().head(8).index
-        by_state = (rd[rd["customer_state"].isin(top_states)]
-                    .groupby(["customer_state", "Status"], as_index=False)["review_score"].mean())
-        overall = rd.groupby("Status", as_index=False)["review_score"].mean()
-        overall["customer_state"] = "SEMUA"
-        g = pd.concat([overall, by_state], ignore_index=True)
-        grouped = px.bar(g, x="customer_state", y="review_score", color="Status", barmode="group",
-                         template=TEMPLATE, title="Rata-rata Review Score: Tepat Waktu vs Terlambat",
-                         labels={"customer_state": "State", "review_score": "Rata-rata Review Score"},
-                         color_discrete_map={"Tepat Waktu": "#22c55e", "Terlambat": "#ef4444"})
-        grouped.update_layout(height=420, yaxis_range=[0, 5])
+        map_mode = MODE_ORDERS
 
-    # Distribusi bintang
-    dist = stars.value_counts().reindex([1, 2, 3, 4, 5], fill_value=0).reset_index()
-    dist.columns = ["Bintang", "Jumlah"]
-    bar = px.bar(dist, x="Bintang", y="Jumlah", template=TEMPLATE, text="Jumlah",
-                 title="Distribusi Rating Bintang", color_discrete_sequence=["#f59e0b"])
-    bar.update_xaxes(type="category")
-    bar.update_layout(height=420)
-
-    # Heatmap hari x jam
-    h = (df.groupby(["purchase_day", "purchase_hour"]).size().rename("n").reset_index()
-           .pivot(index="purchase_day", columns="purchase_hour", values="n")
-           .reindex(index=DAY_ORDER, columns=range(24)).fillna(0))
-    heat = go.Figure(go.Heatmap(z=h.values, x=[f"{i:02d}" for i in range(24)], y=DAY_ORDER,
-                                colorscale="Blues", colorbar=dict(title="Order"),
-                                hovertemplate="%{y} jam %{x}:00<br>%{z} order<extra></extra>"))
-    heat.update_layout(template=TEMPLATE, height=420, title="Pola Pembelian: Hari vs Jam",
-                       yaxis=dict(autorange="reversed"), xaxis_title="Jam")
-    return kpis, grouped, bar, heat
+    st.markdown("---")
+    st.caption("Sumber data: Olist Brazilian E-Commerce Dataset (cleaned parquet).")
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+def render_kpis(items):
+    cards = []
+    for label, value in items:
+        cards.append(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-label">{label}</div>
+                <div class="kpi-value">{value}</div>
+                <div class="kpi-note">Berdasarkan filter aktif</div>
+            </div>
+            """
+        )
+    st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-# --------------------------------------------------------------------------- #
-# UI
-# --------------------------------------------------------------------------- #
-with gr.Blocks(theme=gr.themes.Soft(), title="Olist E-Commerce Dashboard") as demo:
-    gr.Markdown("# 🛒 Olist Brazilian E-Commerce Dashboard\nFilter global di bawah ini "
-                "memperbarui seluruh tab.")
+def render_hero(title, desc, badge):
+    st.markdown(
+        f"""
+        <div class="hero">
+            <div class="hero-top">
+                <div>
+                    <h2>{title}</h2>
+                    <p>{desc}</p>
+                </div>
+                <div class="pill">{badge}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    with gr.Row():
-        state_dd = gr.Dropdown(STATES, value=[], multiselect=True, label="State (kosong = semua)", scale=3)
-        cat_dd = gr.Dropdown(CATEGORIES, value=ALL_CATS, label="Kategori Produk", scale=3)
-        deliv_cb = gr.Checkbox(value=True, label="Hanya Pesanan Delivered", scale=1)
-    filters = [state_dd, cat_dd, deliv_cb]
 
-    with gr.Tabs():
-        with gr.Tab("🗺️ Peta Wilayah"):
-            kpi1 = gr.HTML()
-            map_mode = gr.Radio([MODE_ORDERS, MODE_SELLERS], value=MODE_ORDERS, label="Layer Peta")
-            map_plot = gr.Plot(label="Peta Brasil")
-            state_plot = gr.Plot()
+def active_filter_label():
+    state_txt = ", ".join(selected_states) if selected_states else "Semua state"
+    cat_txt = selected_category if selected_category else ALL_CATS
+    deliv_txt = "Delivered only" if delivered_only else "Semua status"
+    return f"{state_txt} · {cat_txt} · {deliv_txt}"
 
-        with gr.Tab("📊 Executive Sales Overview"):
-            kpi2 = gr.HTML()
-            combo_plot = gr.Plot()
-            with gr.Row():
-                topcat_plot = gr.Plot()
-                donut_plot = gr.Plot()
 
-        with gr.Tab("🚚 Logistics & Shipping"):
-            kpi3 = gr.HTML()
-            with gr.Row():
-                hist_plot = gr.Plot()
-                scatter_plot = gr.Plot()
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
+badge = active_filter_label()
 
-        with gr.Tab("⭐ Customer Satisfaction"):
-            kpi4 = gr.HTML()
-            with gr.Row():
-                grouped_plot = gr.Plot()
-                stars_plot = gr.Plot()
-            heat_plot = gr.Plot()
+if page == "Overview Peta":
+    render_hero(
+        "Overview Wilayah",
+        "Pantau sebaran pesanan, performa pengiriman, dan konsentrasi seller di seluruh Brazil.",
+        badge,
+    )
+    kpis, map_fig, state_fig = compute_tab1(DF, SELLERS, selected_states, selected_category, delivered_only, map_mode)
+    render_kpis(kpis)
 
-    specs = [
-        (update_tab1, filters + [map_mode], [kpi1, map_plot, state_plot]),
-        (update_tab2, filters, [kpi2, combo_plot, topcat_plot, donut_plot]),
-        (update_tab3, filters, [kpi3, hist_plot, scatter_plot]),
-        (update_tab4, filters, [kpi4, grouped_plot, stars_plot, heat_plot]),
-    ]
-    for fn, ins, outs in specs:
-        for comp in ins:
-            comp.change(fn, ins, outs, show_progress="hidden")
-        demo.load(fn, ins, outs)
+    st.markdown('<div class="card"><div class="card-title">Peta Operasional</div><div class="card-sub">Ukuran dan warna titik menyesuaikan mode peta yang dipilih.</div>', unsafe_allow_html=True)
+    st.plotly_chart(map_fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-if __name__ == "__main__":
-    demo.launch()
+    st.markdown('<div class="card"><div class="card-title">Performa State</div><div class="card-sub">Bandingkan rata-rata hari kirim dan persentase keterlambatan per state.</div>', unsafe_allow_html=True)
+    st.plotly_chart(state_fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+
+elif page == "Sales Performance":
+    render_hero(
+        "Sales Performance",
+        "Lihat tren revenue, volume pesanan, kategori teratas, dan komposisi metode pembayaran.",
+        badge,
+    )
+    kpis, combo, topcat, donut = compute_tab2(DF, selected_states, selected_category, delivered_only)
+    render_kpis(kpis)
+
+    st.markdown('<div class="card"><div class="card-title">Tren Bulanan</div><div class="card-sub">Revenue (bar) dibandingkan jumlah pesanan (line) per bulan.</div>', unsafe_allow_html=True)
+    st.plotly_chart(combo, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown('<div class="card"><div class="card-title">Kategori Teratas</div><div class="card-sub">10 kategori dengan revenue tertinggi.</div>', unsafe_allow_html=True)
+        st.plotly_chart(topcat, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+    with c2:
+        st.markdown('<div class="card"><div class="card-title">Metode Pembayaran</div><div class="card-sub">Distribusi order berdasarkan payment type.</div>', unsafe_allow_html=True)
+        st.plotly_chart(donut, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+elif page == "Logistics":
+    render_hero(
+        "Logistics & Shipping",
+        "Evaluasi ketepatan pengiriman, durasi delivery, biaya freight, dan hubungan berat dengan ongkir.",
+        badge,
+    )
+    kpis, hist, scatter = compute_tab3(DF, selected_states, selected_category, delivered_only)
+    render_kpis(kpis)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown('<div class="card"><div class="card-title">Distribusi Durasi Pengiriman</div><div class="card-sub">Fokus pada order dengan durasi sampai 60 hari untuk keterbacaan.</div>', unsafe_allow_html=True)
+        st.plotly_chart(hist, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+    with c2:
+        st.markdown('<div class="card"><div class="card-title">Berat vs Ongkos Kirim</div><div class="card-sub">Sampel hingga 5.000 order untuk menjaga performa render.</div>', unsafe_allow_html=True)
+        st.plotly_chart(scatter, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="info-banner">Tip: gunakan filter state/kategori untuk melihat bottleneck logistik pada segmen tertentu.</div>', unsafe_allow_html=True)
+
+elif page == "Customer Satisfaction":
+    render_hero(
+        "Customer Satisfaction",
+        "Pahami kualitas pengalaman pelanggan lewat review score, dampak keterlambatan, dan pola waktu pembelian.",
+        badge,
+    )
+    kpis, grouped, stars_bar, heat = compute_tab4(DF, selected_states, selected_category, delivered_only)
+    render_kpis(kpis)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown('<div class="card"><div class="card-title">Dampak Keterlambatan</div><div class="card-sub">Perbandingan rata-rata review score: tepat waktu vs terlambat.</div>', unsafe_allow_html=True)
+        st.plotly_chart(grouped, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+    with c2:
+        st.markdown('<div class="card"><div class="card-title">Distribusi Rating</div><div class="card-sub">Sebaran jumlah review berdasarkan bintang.</div>', unsafe_allow_html=True)
+        st.plotly_chart(stars_bar, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="card"><div class="card-title">Pola Pembelian</div><div class="card-sub">Heatmap volume order berdasarkan hari dan jam.</div>', unsafe_allow_html=True)
+    st.plotly_chart(heat, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
