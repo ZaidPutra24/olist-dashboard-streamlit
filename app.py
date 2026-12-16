@@ -244,13 +244,11 @@ STATES, CATEGORIES = get_filter_options(DF)
 # ---------------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
-        """
-        <div class="brand">
-            <div class="brand-badge">Commerce Intelligence</div>
-            <h1>Olist Analytics</h1>
-            <p>Dashboard performa e-commerce Brazil untuk memantau revenue, logistik, dan kepuasan pelanggan.</p>
-        </div>
-        """,
+        """<div class="brand">
+<div class="brand-badge">Commerce Intelligence</div>
+<h1>Olist Analytics</h1>
+<p>Dashboard performa e-commerce Brazil untuk memantau revenue, logistik, dan kepuasan pelanggan.</p>
+</div>""",
         unsafe_allow_html=True,
     )
 
@@ -286,30 +284,26 @@ def render_kpis(items):
     cards = []
     for label, value in items:
         cards.append(
-            f"""
-            <div class="kpi-card">
-                <div class="kpi-label">{label}</div>
-                <div class="kpi-value">{value}</div>
-                <div class="kpi-note">Berdasarkan filter aktif</div>
-            </div>
-            """
+            f"""<div class="kpi-card">
+<div class="kpi-label">{label}</div>
+<div class="kpi-value">{value}</div>
+<div class="kpi-note">Berdasarkan filter aktif</div>
+</div>"""
         )
     st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
 def render_hero(title, desc, badge):
     st.markdown(
-        f"""
-        <div class="hero">
-            <div class="hero-top">
-                <div>
-                    <h2>{title}</h2>
-                    <p>{desc}</p>
-                </div>
-                <div class="pill">{badge}</div>
-            </div>
-        </div>
-        """,
+        f"""<div class="hero">
+<div class="hero-top">
+<div>
+<h2>{title}</h2>
+<p>{desc}</p>
+</div>
+<div class="pill">{badge}</div>
+</div>
+</div>""",
         unsafe_allow_html=True,
     )
 
