@@ -336,11 +336,11 @@ if page == "Overview Peta":
     render_kpis(kpis)
 
     st.markdown('<div class="card"><div class="card-title">Peta Operasional</div><div class="card-sub">Ukuran dan warna titik menyesuaikan mode peta yang dipilih.</div>', unsafe_allow_html=True)
-    st.plotly_chart(map_fig, use_container_width=True)
+    st.plotly_chart(map_fig, width='stretch')
     st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="card"><div class="card-title">Performa State</div><div class="card-sub">Bandingkan rata-rata hari kirim dan persentase keterlambatan per state.</div>', unsafe_allow_html=True)
-    st.plotly_chart(state_fig, use_container_width=True)
+    st.plotly_chart(state_fig, width='stretch')
     st.markdown('</div>', unsafe_allow_html=True)
 
 elif page == "Sales Performance":
@@ -353,17 +353,17 @@ elif page == "Sales Performance":
     render_kpis(kpis)
 
     st.markdown('<div class="card"><div class="card-title">Tren Bulanan</div><div class="card-sub">Revenue (bar) dibandingkan jumlah pesanan (line) per bulan.</div>', unsafe_allow_html=True)
-    st.plotly_chart(combo, use_container_width=True)
+    st.plotly_chart(combo, width='stretch')
     st.markdown('</div>', unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('<div class="card"><div class="card-title">Kategori Teratas</div><div class="card-sub">10 kategori dengan revenue tertinggi.</div>', unsafe_allow_html=True)
-        st.plotly_chart(topcat, use_container_width=True)
+        st.plotly_chart(topcat, width='stretch')
         st.markdown('</div>', unsafe_allow_html=True)
     with c2:
         st.markdown('<div class="card"><div class="card-title">Metode Pembayaran</div><div class="card-sub">Distribusi order berdasarkan payment type.</div>', unsafe_allow_html=True)
-        st.plotly_chart(donut, use_container_width=True)
+        st.plotly_chart(donut, width='stretch')
         st.markdown('</div>', unsafe_allow_html=True)
 
 elif page == "Logistics":
@@ -378,11 +378,11 @@ elif page == "Logistics":
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('<div class="card"><div class="card-title">Distribusi Durasi Pengiriman</div><div class="card-sub">Fokus pada order dengan durasi sampai 60 hari untuk keterbacaan.</div>', unsafe_allow_html=True)
-        st.plotly_chart(hist, use_container_width=True)
+        st.plotly_chart(hist, width='stretch')
         st.markdown('</div>', unsafe_allow_html=True)
     with c2:
         st.markdown('<div class="card"><div class="card-title">Berat vs Ongkos Kirim</div><div class="card-sub">Sampel hingga 5.000 order untuk menjaga performa render.</div>', unsafe_allow_html=True)
-        st.plotly_chart(scatter, use_container_width=True)
+        st.plotly_chart(scatter, width='stretch')
         st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="info-banner">Tip: gunakan filter state/kategori untuk melihat bottleneck logistik pada segmen tertentu.</div>', unsafe_allow_html=True)
@@ -399,13 +399,14 @@ elif page == "Customer Satisfaction":
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('<div class="card"><div class="card-title">Dampak Keterlambatan</div><div class="card-sub">Perbandingan rata-rata review score: tepat waktu vs terlambat.</div>', unsafe_allow_html=True)
-        st.plotly_chart(grouped, use_container_width=True)
+        st.plotly_chart(grouped, width='stretch')
         st.markdown('</div>', unsafe_allow_html=True)
     with c2:
         st.markdown('<div class="card"><div class="card-title">Distribusi Rating</div><div class="card-sub">Sebaran jumlah review berdasarkan bintang.</div>', unsafe_allow_html=True)
-        st.plotly_chart(stars_bar, use_container_width=True)
+        st.plotly_chart(stars_bar, width='stretch')
         st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="card"><div class="card-title">Pola Pembelian</div><div class="card-sub">Heatmap volume order berdasarkan hari dan jam.</div>', unsafe_allow_html=True)
-    st.plotly_chart(heat, use_container_width=True)
+    st.plotly_chart(heat, width='stretch')
     st.markdown('</div>', unsafe_allow_html=True)
+
