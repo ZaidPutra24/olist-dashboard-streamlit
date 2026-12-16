@@ -97,13 +97,17 @@ def late_rate(d: pd.DataFrame):
 
 
 def scatter_map(df, **kw):
-    if hasattr(px, "scatter_mapbox"):
-        fig = px.scatter_mapbox(df, mapbox_style="carto-positron", **kw)
-        fig.update_layout(mapbox=dict(center=BRAZIL_CENTER, zoom=3.2))
+    # Gunakan open-street-map untuk kompatibilitas render lebih luas (termasuk Plotly 6/7)
+    if hasattr(px, "scatter_map"):
+        fig = px.scatter_map(df, map_style="open-street-map", **kw)
+        fig.update_layout(map=dict(center=BRAZIL_CENTER, zoom=3.1))
+    elif hasattr(px, "scatter_mapbox"):
+        fig = px.scatter_mapbox(df, mapbox_style="open-street-map", **kw)
+        fig.update_layout(mapbox=dict(center=BRAZIL_CENTER, zoom=3.1))
     else:
-        fig = px.scatter_map(df, map_style="carto-positron", **kw)
-        fig.update_layout(map=dict(center=BRAZIL_CENTER, zoom=3.2))
-    fig.update_layout(height=560, margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="rgba(0,0,0,0)")
+        fig = px.scatter_geo(df, scope="south america", **kw)
+        fig.update_layout(geo=dict(center=BRAZIL_CENTER, projection_scale=2.2))
+    fig.update_layout(height=560, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)")
     return fig
 # --------------------------------------------------------------------------- #
 # Tab 1 - Peta
