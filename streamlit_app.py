@@ -1,6 +1,6 @@
 ﻿import streamlit as st
 
-from data import (
+from utils.data import (
     ALL_CATS, MODE_ORDERS, MODE_SELLERS,
     load_data, get_filter_options,
     compute_tab1, compute_tab2, compute_tab3, compute_tab4,
@@ -245,7 +245,13 @@ STATES, CATEGORIES = get_filter_options(DF)
 with st.sidebar:
     st.markdown(
         """<div class="brand">
-<div class="brand-badge">Commerce Intelligence</div>
+<div class="brand-badge">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 3V21H21" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round"/>
+<path d="M7 16L10 11L13 14L18 7" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+Commerce Intelligence
+</div>
 <h1>Olist Analytics</h1>
 <p>Dashboard performa e-commerce Brazil untuk memantau revenue, logistik, dan kepuasan pelanggan.</p>
 </div>""",
