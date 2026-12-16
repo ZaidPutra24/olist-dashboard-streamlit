@@ -67,15 +67,16 @@ def style_fig(fig, height=420, title=None):
     fig.update_layout(
         template=TEMPLATE,
         height=height,
-        title=dict(text=title, font=dict(size=16, color="#0F172A", family="Plus Jakarta Sans")) if title else None,
+        title=dict(text=title, font=dict(size=15, color="#172033", family="Plus Jakarta Sans", weight="700")) if title else None,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Plus Jakarta Sans, sans-serif", color="#334155"),
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#334155", size=12),
         margin=dict(l=20, r=20, t=50 if title else 20, b=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, title_text=""),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, title_text="", font=dict(color="#334155")),
+        hoverlabel=dict(bgcolor="white", font_size=13, font_family="Plus Jakarta Sans", font_color="#172033")
     )
-    fig.update_xaxes(gridcolor="#EEF2F7", zeroline=False)
-    fig.update_yaxes(gridcolor="#EEF2F7", zeroline=False)
+    fig.update_xaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#475569"), title_font=dict(color="#172033"))
+    fig.update_yaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#475569"), title_font=dict(color="#172033"))
     return fig
 
 

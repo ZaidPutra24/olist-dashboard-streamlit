@@ -21,82 +21,159 @@ st.markdown(
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+:root {
+  --bg: #F5F7FB;
+  --surface: #FFFFFF;
+  --surface-soft: #FBFCFE;
+  --text: #172033;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --primary: #5145E5;
+  --primary-soft: #EEF2FF;
+  --primary-border: #C7D2FE;
+  --success: #16A34A;
+  --danger: #DC2626;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text);
 }
 .stApp {
-    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
-    color: #0f172a;
+    background: var(--bg);
 }
 .block-container {
     padding-top: 1.5rem;
-    padding-bottom: 2rem;
+    padding-bottom: 2.5rem;
     max-width: 1400px;
 }
 header[data-testid="stHeader"] {
-    background: rgba(248,250,252,0.75);
+    background: rgba(245,247,251,0.9);
     backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(226,232,240,0.6);
 }
 #MainMenu, footer {visibility: hidden;}
+p, li, span, label, .stMarkdown, .stCaption {
+    color: var(--text);
+}
+
+/* Sidebar - light theme */
 div[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-    border-right: 1px solid rgba(255,255,255,0.06);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
 }
-div[data-testid="stSidebar"] * {
-    color: #e2e8f0 !important;
+div[data-testid="stSidebar"] > div:first-child {
+    padding-top: 1rem;
 }
-div[data-testid="stSidebar"] .stMultiSelect label,
-div[data-testid="stSidebar"] .stSelectbox label,
-div[data-testid="stSidebar"] .stCheckbox label,
-div[data-testid="stSidebar"] .stRadio label {
-    color: #cbd5e1 !important;
+div[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+div[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] span,
+div[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] label {
+    color: var(--text-secondary);
+}
+div[data-testid="stSidebar"] .stCaption, div[data-testid="stSidebar"] small {
+    color: var(--text-muted) !important;
+}
+div[data-testid="stSidebar"] label p {
+    color: var(--text) !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+div[data-testid="stSidebar"] [data-baseweb="select"] > div,
+div[data-testid="stSidebar"] [data-baseweb="base-input"] > div {
+    background: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
+    color: var(--text) !important;
+}
+div[data-testid="stSidebar"] [data-baseweb="select"] span,
+div[data-testid="stSidebar"] [data-baseweb="select"] input,
+div[data-testid="stSidebar"] [data-baseweb="tag"] span {
+    color: var(--text) !important;
+}
+div[data-testid="stSidebar"] [data-baseweb="tag"] {
+    background: #EEF2FF !important;
+}
+div[data-testid="stSidebar"] [data-baseweb="checkbox"] span {
+    color: var(--text-secondary) !important;
+}
+
+/* Radio nav */
+div[data-testid="stSidebar"] div[role="radiogroup"] label {
+    background: transparent;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    margin-bottom: 0.2rem;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+div[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background: #F8FAFC;
+    border-color: #EDF2F7;
+}
+div[data-testid="stSidebar"] div[role="radiogroup"] label p {
+    color: #334155 !important;
     font-weight: 500;
 }
+div[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+}
+div[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+    color: var(--primary) !important;
+    font-weight: 700;
+}
+
 .brand {
-    padding: 0.25rem 0 1rem 0;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0.2rem 0 1.1rem 0;
+    border-bottom: 1px solid var(--border);
     margin-bottom: 1rem;
 }
 .brand-badge {
-    display: inline-block;
-    background: rgba(99,102,241,0.18);
-    color: #a5b4fc !important;
-    padding: 0.3rem 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    background: #EEF2FF;
+    color: #4338CA !important;
+    padding: 0.35rem 0.75rem;
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+    border: 1px solid #C7D2FE;
 }
 .brand h1 {
-    font-size: 1.45rem;
+    font-size: 1.5rem;
     line-height: 1.2;
     margin: 0;
     font-weight: 800;
-    color: #f8fafc !important;
+    color: #172033 !important;
+    letter-spacing: -0.02em;
 }
 .brand p {
-    margin: 0.45rem 0 0 0;
-    color: #94a3b8 !important;
-    font-size: 0.86rem;
-    line-height: 1.5;
+    margin: 0.5rem 0 0 0;
+    color: #64748B !important;
+    font-size: 0.875rem;
+    line-height: 1.6;
 }
 .section-label {
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #94a3b8 !important;
-    margin: 1rem 0 0.4rem 0;
+    color: #64748B !important;
+    margin: 1.1rem 0 0.5rem 0;
 }
+
+/* Main content */
 .hero {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 20px;
-    padding: 1.4rem 1.5rem;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
-    margin-bottom: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.6rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
 }
 .hero-top {
     display: flex;
@@ -107,23 +184,23 @@ div[data-testid="stSidebar"] .stRadio label {
 }
 .hero h2 {
     margin: 0;
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     font-weight: 800;
-    color: #0f172a;
+    color: #172033;
     letter-spacing: -0.02em;
 }
 .hero p {
-    margin: 0.4rem 0 0 0;
-    color: #64748b;
+    margin: 0.5rem 0 0 0;
+    color: #475569;
     font-size: 0.95rem;
-    line-height: 1.6;
+    line-height: 1.65;
     max-width: 760px;
 }
 .pill {
-    background: #eef2ff;
-    color: #4338ca;
-    border: 1px solid #c7d2fe;
-    padding: 0.45rem 0.85rem;
+    background: #EEF2FF;
+    color: #4338CA;
+    border: 1px solid #C7D2FE;
+    padding: 0.5rem 0.9rem;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 700;
@@ -133,89 +210,84 @@ div[data-testid="stSidebar"] .stRadio label {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
-    margin: 0.25rem 0 1rem 0;
+    margin: 0 0 1.25rem 0;
 }
 .kpi-card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 18px;
-    padding: 1.1rem 1.15rem;
-    box-shadow: 0 4px 20px rgba(15,23,42,0.03);
-    min-height: 108px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+    min-height: 112px;
 }
 .kpi-label {
-    font-size: 0.8rem;
-    color: #64748b;
+    font-size: 0.82rem;
+    color: #475569;
     font-weight: 600;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.5rem;
     line-height: 1.4;
 }
 .kpi-value {
-    font-size: 1.75rem;
+    font-size: 1.9rem;
     font-weight: 800;
-    color: #0f172a;
+    color: #172033;
     line-height: 1.15;
     letter-spacing: -0.02em;
 }
 .kpi-note {
-    margin-top: 0.45rem;
+    margin-top: 0.55rem;
     font-size: 0.74rem;
-    color: #94a3b8;
+    color: #64748B;
 }
 .card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 20px;
-    padding: 1rem 1rem 0.2rem 1rem;
-    box-shadow: 0 4px 24px rgba(15,23,42,0.04);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.1rem 1.1rem 0.25rem 1.1rem;
+    box-shadow: var(--shadow);
     margin-bottom: 1rem;
 }
 .card-title {
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 700;
-    color: #0f172a;
-    margin: 0.1rem 0 0.2rem 0;
+    color: #172033;
+    margin: 0.1rem 0 0.25rem 0;
 }
 .card-sub {
-    font-size: 0.8rem;
-    color: #64748b;
-    margin: 0 0 0.5rem 0;
+    font-size: 0.82rem;
+    color: #64748B;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.5;
 }
 div[data-testid="stPlotlyChart"] {
     background: transparent;
 }
-.stTabs [data-baseweb="tab-list"] {
-    gap: 8px;
-    background: transparent;
-}
-.stTabs [data-baseweb="tab"] {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 0.6rem 1rem;
-    color: #475569;
-    font-weight: 600;
-}
-.stTabs [aria-selected="true"] {
-    background: #eef2ff !important;
-    border-color: #c7d2fe !important;
-    color: #4338ca !important;
-}
 .info-banner {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 0.9rem 1rem;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
     color: #475569;
-    font-size: 0.86rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
 }
+
+/* Inputs general */
+div[data-baseweb="select"] > div {
+    border-radius: 10px !important;
+}
+.stCheckbox label p {
+    color: #334155 !important;
+}
+
 @media (max-width: 1100px) {
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
     .kpi-grid { grid-template-columns: 1fr; }
-    .hero h2 { font-size: 1.4rem; }
-    .block-container { padding-left: 1rem; padding-right: 1rem; }
+    .hero h2 { font-size: 1.45rem; }
+    .hero { padding: 1.1rem; }
+    .block-container { padding-left: 0.9rem; padding-right: 0.9rem; }
 }
 </style>
 """,
@@ -247,8 +319,8 @@ with st.sidebar:
         """<div class="brand">
 <div class="brand-badge">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg">
-<path d="M3 3V21H21" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round"/>
-<path d="M7 16L10 11L13 14L18 7" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 3V21H21" stroke="#4338CA" stroke-width="2" stroke-linecap="round"/>
+<path d="M7 16L10 11L13 14L18 7" stroke="#4338CA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 Commerce Intelligence
 </div>
@@ -409,4 +481,3 @@ elif page == "Customer Satisfaction":
     st.markdown('<div class="card"><div class="card-title">Pola Pembelian</div><div class="card-sub">Heatmap volume order berdasarkan hari dan jam.</div>', unsafe_allow_html=True)
     st.plotly_chart(heat, width='stretch')
     st.markdown('</div>', unsafe_allow_html=True)
-
