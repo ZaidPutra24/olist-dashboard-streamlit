@@ -67,7 +67,7 @@ def style_fig(fig, height=420, title=None):
     fig.update_layout(
         template=TEMPLATE,
         height=height,
-        title=dict(text=title, font=dict(size=15, color="#172033", family="Plus Jakarta Sans", weight="700")) if title else None,
+        title=dict(text=title, font=dict(size=15, color="#172033", family="Plus Jakarta Sans", weight=700)) if title else None,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Plus Jakarta Sans, sans-serif", color="#334155", size=12),
