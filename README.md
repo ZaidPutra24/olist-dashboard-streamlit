@@ -1,6 +1,6 @@
 ---
 title: Olist Dashboard
-emoji: 🏆
+emoji: 📊
 colorFrom: indigo
 colorTo: indigo
 sdk: gradio
@@ -10,4 +10,4 @@ app_file: app.py
 pinned: false
 ---
 
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+Dashboard interaktif Olist (Gradio + Plotly).
